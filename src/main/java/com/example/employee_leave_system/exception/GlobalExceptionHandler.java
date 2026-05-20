@@ -4,6 +4,10 @@ import com.example.employee_leave_system.dto.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+
+import jakarta.persistence.OptimisticLockException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -45,6 +49,13 @@ public class GlobalExceptionHandler {
                 .map(err -> err.getField() + " " + err.getDefaultMessage())
                 .orElse("Validation failed");
         return buildResponse(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message);
+    }
+
+    @ExceptionHandler({ OptimisticLockException.class, ObjectOptimisticLockingFailureException.class,
+            OptimisticLockingFailureException.class })
+    public ResponseEntity<ErrorResponse> handleOptimisticLock(Exception ex) {
+        return buildResponse(HttpStatus.CONFLICT, "CONFLICT",
+                "Resource was modified by another process. Please retry the operation.");
     }
 
     @ExceptionHandler(Exception.class)
