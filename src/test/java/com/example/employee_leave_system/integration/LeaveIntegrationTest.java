@@ -1,5 +1,7 @@
 package com.example.employee_leave_system.integration;
 
+import com.example.employee_leave_system.test.TestcontainersMySQLConfig;
+
 import com.example.employee_leave_system.entity.Department;
 import com.example.employee_leave_system.entity.User;
 import com.example.employee_leave_system.enums.Role;
@@ -24,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class LeaveIntegrationTest {
+public class LeaveIntegrationTest extends TestcontainersMySQLConfig {
 
     @Autowired
     private MockMvc mockMvc;
@@ -36,6 +38,9 @@ public class LeaveIntegrationTest {
     private DepartmentRepository departmentRepository;
 
     @Autowired
+    private com.example.employee_leave_system.repository.LeaveRequestRepository leaveRequestRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -43,6 +48,7 @@ public class LeaveIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        leaveRequestRepository.deleteAll();
         userRepository.deleteAll();
         departmentRepository.deleteAll();
 

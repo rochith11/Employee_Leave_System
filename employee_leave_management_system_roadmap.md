@@ -22,6 +22,7 @@ This project demonstrates:
 # 2. Final Architecture
 
 ## Frontend
+
 - Angular
 - TypeScript
 - HTML/CSS
@@ -31,6 +32,7 @@ This project demonstrates:
 - HTTP Client
 
 ## Backend
+
 - Spring Boot
 - Spring MVC
 - Spring Data JPA
@@ -41,9 +43,11 @@ This project demonstrates:
 - Maven
 
 ## Database
+
 - MySQL
 
 ## Tools
+
 - IntelliJ IDEA
 - VS Code
 - Postman
@@ -55,6 +59,7 @@ This project demonstrates:
 # 3. Features You Need To Build
 
 ## Authentication Module
+
 - User registration
 - User login
 - JWT token generation
@@ -62,6 +67,7 @@ This project demonstrates:
 - Role-based authorization
 
 ## Employee Features
+
 - Apply leave
 - View leave history
 - Cancel leave request
@@ -69,6 +75,7 @@ This project demonstrates:
 - Dashboard
 
 ## Manager/Admin Features
+
 - View pending requests
 - Approve leave
 - Reject leave
@@ -76,6 +83,7 @@ This project demonstrates:
 - Leave analytics/dashboard
 
 ## System Features
+
 - REST APIs
 - Exception handling
 - Validation
@@ -113,28 +121,28 @@ CREATE DATABASE leave_management_system;
 
 ### users
 
-| Column | Type |
-|---|---|
-| id | BIGINT |
-| name | VARCHAR |
-| email | VARCHAR |
-| password | VARCHAR |
-| role | VARCHAR |
-| department | VARCHAR |
-| leave_balance | INT |
+| Column        | Type    |
+| ------------- | ------- |
+| id            | BIGINT  |
+| name          | VARCHAR |
+| email         | VARCHAR |
+| password      | VARCHAR |
+| role          | VARCHAR |
+| department    | VARCHAR |
+| leave_balance | INT     |
 
 ### leave_requests
 
-| Column | Type |
-|---|---|
-| id | BIGINT |
-| employee_id | BIGINT |
-| leave_type | VARCHAR |
-| start_date | DATE |
-| end_date | DATE |
-| reason | TEXT |
-| status | VARCHAR |
-| applied_date | DATE |
+| Column       | Type    |
+| ------------ | ------- |
+| id           | BIGINT  |
+| employee_id  | BIGINT  |
+| leave_type   | VARCHAR |
+| start_date   | DATE    |
+| end_date     | DATE    |
+| reason       | TEXT    |
+| status       | VARCHAR |
+| applied_date | DATE    |
 
 ## Relationship
 
@@ -211,11 +219,13 @@ server.port=8080
 ## Authentication APIs
 
 ### Register
+
 ```http
 POST /api/auth/register
 ```
 
 ### Login
+
 ```http
 POST /api/auth/login
 ```
@@ -223,21 +233,47 @@ POST /api/auth/login
 ## Leave APIs
 
 ### Apply Leave
+
 ```http
 POST /api/leaves/apply
 ```
 
 ### Get Leave History
+
 ```http
 GET /api/leaves/my-leaves
 ```
 
 ### Approve Leave
+
 ```http
 PUT /api/leaves/{id}/approve
 ```
 
+#### Responses
+
+- `200 OK`: Leave approved successfully. Returns a `LeaveResponse` JSON with updated status `APPROVED` and `approvedBy`/`approvedAt` fields populated.
+- `404 Not Found`: Leave or approver not found.
+- `403 Forbidden`: Caller is not authorized to approve (requires `MANAGER` or `ADMIN`).
+- `409 Conflict`: Optimistic lock / concurrent modification detected. This occurs when the leave request was modified (approved, rejected or cancelled) by another process between read and approve attempts. Clients should handle `409` by refetching the leave resource and reattempting the operation if still applicable.
+
+Example `409` ErrorResponse body:
+
+```json
+{
+  "code": "CONFLICT",
+  "message": "Resource was modified by another process. Please retry the operation.",
+  "timestamp": "2026-05-19T10:00:00"
+}
+```
+
+Notes:
+
+- The API uses optimistic locking on `LeaveRequest` to prevent double approvals; the 409 response is the documented contract for frontends to implement retry logic or surface a user-friendly message.
+- For long-running approval workflows, prefer reloading the leave list after receiving a 409 to show authoritative state.
+
 ### Reject Leave
+
 ```http
 PUT /api/leaves/{id}/reject
 ```
@@ -257,6 +293,7 @@ User logs in
 ```
 
 Important classes:
+
 - JwtService
 - JwtFilter
 - SecurityConfig
@@ -272,6 +309,7 @@ Use:
 ```
 
 Custom exceptions:
+
 - UserNotFoundException
 - LeaveNotFoundException
 - InvalidLeaveRequestException
@@ -281,6 +319,7 @@ Custom exceptions:
 # 12. Validation
 
 Use:
+
 - @NotBlank
 - @NotNull
 - @Email
@@ -314,15 +353,18 @@ src/app
 ## Pages Required
 
 ### Authentication
+
 - Login page
 - Register page
 
 ### Employee Pages
+
 - Dashboard
 - Apply leave form
 - Leave history
 
 ### Manager Pages
+
 - Pending approvals
 - Employee list
 
